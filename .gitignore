@@ -1,0 +1,14 @@
+bin/
+obj/
+dist/
+
+# Local IDE settings and publishing credentials
+.vs/
+*.user
+*.suo
+*.pubxml
+*.pfx
+*.p12
+.env
+.env.*
+!.env.example

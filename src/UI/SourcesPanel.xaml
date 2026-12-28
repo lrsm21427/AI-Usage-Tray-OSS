@@ -1,0 +1,63 @@
+<UserControl x:Class="CodexTray.SourcesPanel"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="clr-namespace:CodexTray">
+    <UserControl.Resources>
+        <Style TargetType="TextBox">
+            <Setter Property="Background" Value="{x:Static local:MonitorPalette.Background}"/>
+            <Setter Property="Foreground" Value="{x:Static local:MonitorPalette.Text}"/>
+            <Setter Property="BorderBrush" Value="{x:Static local:MonitorPalette.Rule}"/>
+            <Setter Property="CaretBrush" Value="{x:Static local:MonitorPalette.Text}"/>
+            <Setter Property="Width" Value="88"/>
+            <Setter Property="Padding" Value="6,4"/>
+            <Setter Property="Margin" Value="6,0,12,0"/>
+            <Setter Property="MaxLength" Value="12"/>
+        </Style>
+    </UserControl.Resources>
+    <StackPanel>
+        <Border Style="{DynamicResource Panel}">
+            <StackPanel>
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="重新扫描" x:Name="Scan" Click="ScanClick"/>
+                    <ContentControl Content="本机客户端" Style="{DynamicResource Section}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                </DockPanel>
+                <StackPanel x:Name="Clients" Margin="0,5,0,0"/>
+                <TextBlock x:Name="Cache" Style="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,5,0,0"/>
+                <Border Height="1" Background="{x:Static local:MonitorPalette.Rule}" Margin="0,10,0,8"/>
+                <DockPanel>
+                    <Button Click="CopyClaude" Content="复制状态栏配置" DockPanel.Dock="Right" ToolTip="复制供 Claude Code settings.json 使用的 statusLine 配置"/>
+                    <TextBlock x:Name="ClaudeStatus" TextWrapping="Wrap" Foreground="{x:Static local:MonitorPalette.Muted}"/>
+                </DockPanel>
+            </StackPanel>
+        </Border>
+        <Border Style="{DynamicResource Panel}">
+            <StackPanel>
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="导入用量文件" x:Name="ImportButton" Click="ImportClick"/>
+                    <ContentControl Content="用量文件" Style="{DynamicResource Section}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                </DockPanel>
+                <TextBlock Text="Cursor 用量 CSV、ccusage 或 Tokscale JSON。每种来源保留一份文件关联，刷新时重新读取。" Style="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                <StackPanel x:Name="Imports"/>
+                <TextBlock x:Name="Notice" Foreground="{x:Static local:MonitorPalette.Amber}" TextWrapping="Wrap"/>
+            </StackPanel>
+        </Border>
+        <Border Style="{DynamicResource Panel}">
+            <StackPanel>
+                <ContentControl Content="模型定价与费用对比" Style="{DynamicResource Section}"/>
+                <WrapPanel Margin="0,8,0,2">
+                    <Button x:Name="Sync" Content="同步价格" Click="SyncClick" ToolTip="从 models.dev 下载公开模型价格表"/>
+                    <CheckBox x:Name="Auto" Content="每日同步" VerticalAlignment="Center" Margin="12,0" Foreground="{x:Static local:MonitorPalette.Text}" Click="AutoClick"/>
+                    <TextBlock x:Name="PriceStatus" Style="{DynamicResource Muted}" VerticalAlignment="Center"/>
+                </WrapPanel>
+                <WrapPanel Margin="0,8,0,2">
+                    <TextBlock Text="1 USD 兑换 CNY"/>
+                    <TextBox x:Name="Rate" ToolTip="输入美元兑人民币汇率后可切换 CNY"/>
+                    <TextBlock Text="月费（USD）"/>
+                    <TextBox x:Name="Fee" ToolTip="填写每月订阅费用，留空关闭对比"/>
+                    <Button Content="保存" Click="SaveClick"/>
+                </WrapPanel>
+                <TextBlock x:Name="SettingStatus" Foreground="{x:Static local:MonitorPalette.Cyan}" TextWrapping="Wrap"/>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

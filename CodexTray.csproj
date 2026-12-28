@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AssemblyName>CodexTray</AssemblyName>
+    <ApplicationIcon>assets\CodexTray.ico</ApplicationIcon>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <Product>AI Usage Tray</Product>
+    <Version>1.1.0</Version>
+    <DebugType>embedded</DebugType>
+    <PathMap Condition="'$(Configuration)' == 'Release' and '$(PathMap)' == ''">$(MSBuildProjectDirectory)=/_/src</PathMap>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="8.0.34" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="8.0.0" />
+    <PackageReference Include="ZstdSharp.Port" Version="0.9.1" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="src\**\*.cs" />
+    <Page Include="src\**\*.xaml" />
+    <Resource Include="assets\CodexTray.ico" />
+    <!-- The tray reads the icon from beside the executable, including single-file builds. -->
+    <None Include="assets\CodexTray.ico" TargetPath="CodexTray.ico" ExcludeFromSingleFile="true"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="LICENSE" Condition="Exists('LICENSE')" ExcludeFromSingleFile="true"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="README.md;docs\images\*.png" />
+  </ItemGroup>
+</Project>

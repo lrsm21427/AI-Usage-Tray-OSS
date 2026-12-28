@@ -1,0 +1,76 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="clr-namespace:CodexTray">
+    <Style x:Key="CardFrame" TargetType="Border">
+        <Setter Property="CornerRadius" Value="6"/>
+        <Setter Property="Background" Value="{x:Static local:MonitorPalette.Panel}"/>
+        <Setter Property="BorderBrush" Value="#30343B"/>
+        <Setter Property="BorderThickness" Value="1"/>
+    </Style>
+    <Style TargetType="Button">
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Foreground" Value="{x:Static local:MonitorPalette.Text}"/>
+        <Setter Property="Padding" Value="12,4"/>
+        <Setter Property="Background" Value="#30343B"/>
+        <Setter Property="BorderBrush" Value="#454B54"/>
+        <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+            <Border x:Name="Face" Padding="{TemplateBinding Padding}" CornerRadius="5"
+                Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1">
+                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+            </Border>
+            <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Face" Property="Background" Value="#393F47"/><Setter TargetName="Face" Property="BorderBrush" Value="#565E69"/></Trigger>
+                <Trigger Property="IsPressed" Value="True"><Setter TargetName="Face" Property="Background" Value="#282C32"/></Trigger>
+                <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Face" Property="BorderBrush" Value="{x:Static local:MonitorPalette.Cyan}"/></Trigger>
+                <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Face" Property="Opacity" Value="0.46"/></Trigger>
+            </ControlTemplate.Triggers>
+        </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style TargetType="RadioButton">
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Foreground" Value="{x:Static local:MonitorPalette.Muted}"/>
+        <Setter Property="Margin" Value="2,0"/>
+        <Setter Property="Padding" Value="9,3"/>
+        <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RadioButton">
+            <Border x:Name="Face" CornerRadius="4" BorderBrush="Transparent" BorderThickness="1"
+                Background="Transparent" Padding="{TemplateBinding Padding}">
+                <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center" RecognizesAccessKey="True"/>
+            </Border>
+            <ControlTemplate.Triggers>
+                <Trigger Property="IsChecked" Value="True"><Setter TargetName="Face" Property="Background" Value="#3C3743"/><Setter TargetName="Face" Property="BorderBrush" Value="#504858"/><Setter Property="Foreground" Value="#E9E2ED"/></Trigger>
+                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Face" Property="BorderBrush" Value="#63596D"/></Trigger>
+                <Trigger Property="IsPressed" Value="True"><Setter TargetName="Face" Property="Background" Value="#34303A"/></Trigger>
+                <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Face" Property="BorderBrush" Value="{x:Static local:MonitorPalette.Cyan}"/></Trigger>
+            </ControlTemplate.Triggers>
+        </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style x:Key="PageTab" TargetType="TabItem">
+        <Setter Property="Foreground" Value="{x:Static local:MonitorPalette.Muted}"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="TabItem">
+            <Grid Margin="0,0,4,0">
+                <Border x:Name="Face" MinHeight="32" Padding="12,3" CornerRadius="4"
+                    BorderThickness="1" BorderBrush="Transparent" Background="Transparent">
+                    <ContentPresenter ContentSource="Header" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                </Border>
+                <Border x:Name="Marker" Margin="10,0" Height="2" VerticalAlignment="Bottom" CornerRadius="1"
+                    Background="{x:Static local:MonitorPalette.Cyan}" Visibility="Hidden" IsHitTestVisible="False"/>
+            </Grid>
+            <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Face" Property="Background" Value="#292D33"/></Trigger>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter TargetName="Face" Property="Background" Value="#2B3036"/>
+                    <Setter TargetName="Marker" Property="Visibility" Value="Visible"/>
+                    <Setter Property="Foreground" Value="{x:Static local:MonitorPalette.Text}"/>
+                </Trigger>
+                <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Face" Property="BorderBrush" Value="{x:Static local:MonitorPalette.Cyan}"/></Trigger>
+            </ControlTemplate.Triggers>
+        </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style TargetType="ToolTip">
+        <Setter Property="Foreground" Value="{x:Static local:MonitorPalette.Text}"/>
+        <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ToolTip">
+            <Border Style="{StaticResource CardFrame}" Padding="9,5" CornerRadius="4" BorderBrush="{x:Static local:MonitorPalette.Rule}"><ContentPresenter/></Border>
+        </ControlTemplate></Setter.Value></Setter>
+    </Style>
+</ResourceDictionary>

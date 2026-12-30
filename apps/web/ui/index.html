@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>AI Usage Tray</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="brand" aria-label="AI Usage Tray">
+      <svg viewBox="0 0 30 30" width="29" height="29" aria-hidden="true">
+        <rect x="1" y="1" width="28" height="28" rx="8" fill="#202d37" stroke="#405461"/>
+        <path stroke="#66d9cd" stroke-width="4" stroke-linecap="round" d="M8 20v-4 M15 20v-8"/>
+        <path stroke="#bc9aff" stroke-width="4" stroke-linecap="round" d="M22 20V8"/>
+      </svg>
+      <strong>AI Usage Tray</strong>
+    </div>
+    <nav id="nav" aria-label="主导航"></nav>
+    <div id="tabs" aria-label="已打开的会话"></div>
+    <button type="button" id="refresh" title="立即刷新 (F5)">
+      <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M21 5v6h-6M3 19v-6h6M4.7 8A8.3 8.3 0 0 1 19 7.4l2 3.6M3 13l2 3.6A8.3 8.3 0 0 0 19.3 16"/>
+      </svg>
+      <span>刷新</span>
+    </button>
+  </header>
+  <main id="content" tabindex="-1">
+    <div class="empty" role="status">正在读取用量…</div>
+  </main>
+  <footer>
+    <span class="dot" id="dot"></span>
+    <span id="status"></span>
+    <span id="updated"></span>
+  </footer>
+  <div id="tooltip" role="tooltip" hidden></div>
+  <div id="notice" role="status" hidden></div>
+  <template id="sources-view">
+    <div class="page sources">
+      <div class="split">
+        <section class="card">
+          <div class="heading">
+            <h2>本机数据源</h2>
+            <button type="button" class="action" id="scan">重新扫描</button>
+          </div>
+          <div id="clients"></div>
+          <div class="setting-line divided">
+            <small id="claude"></small>
+            <button type="button" class="action" id="copy">复制状态栏配置</button>
+          </div>
+        </section>
+        <section class="card">
+          <div class="heading">
+            <h2>模型定价</h2>
+            <button type="button" class="action" id="sync" data-tip="从 models.dev 同步模型价格">同步价格</button>
+          </div>
+          <div id="price-status" class="muted"></div>
+          <form id="settings-form" autocomplete="off">
+            <div class="field-set">
+              <label>人民币汇率（1 USD）
+                <input id="rate" type="number" min="0" max="10000" step="any" placeholder="未设置">
+              </label>
+              <label>订阅月费（USD）
+                <input id="fee" type="number" min="0" max="10000000" step="any" placeholder="未设置">
+              </label>
+            </div>
+            <div class="setting-line">
+              <label class="check"><input type="checkbox" id="auto">每日同步价格</label>
+              <button type="submit" class="action primary" id="save-settings">保存设置</button>
+            </div>
+          </form>
+          <div class="warning" id="settings-error" role="alert"></div>
+          <div class="setting-line divided preferences">
+            <label class="check"><input type="checkbox" id="startup" disabled>开机启动</label>
+            <label class="check"><input type="checkbox" id="alerts" disabled>额度与低余额提醒</label>
+          </div>
+        </section>
+      </div>
+      <section class="card">
+        <div class="heading">
+          <h2>用量报表</h2>
+          <button type="button" class="action" id="import">关联报表</button>
+        </div>
+        <div class="muted">Cursor CSV 计入费用。ccusage 和 Tokscale JSON 仅供对账。刷新时重新读取已关联的文件。</div>
+        <div id="reports"></div>
+      </section>
+      <section class="card">
+        <div class="heading">
+          <h2>API 余额</h2>
+          <div class="actions">
+            <button type="button" class="action" id="refresh-balance">刷新余额</button>
+            <button type="button" class="action primary" id="add-account" aria-controls="account-form" aria-expanded="false">添加账号</button>
+          </div>
+        </div>
+        <div class="warning" role="alert" id="balance-error"></div>
+        <div id="balances"></div>
+        <form id="account-form" autocomplete="off" hidden>
+          <div class="field-set account-fields">
+            <label>平台
+              <select id="provider"><option>DeepSeek</option><option>Kimi 中国</option><option>OpenRouter</option></select>
+            </label>
+            <label>账号别名<input id="alias" maxlength="30" placeholder="默认使用平台名"></label>
+            <label>API Key<input id="api-key" type="password" required autocomplete="off" maxlength="2048" spellcheck="false" placeholder="输入所选平台的密钥"></label>
+            <label>低余额阈值<input id="threshold" type="number" min="0" step="any" value="5" required></label>
+          </div>
+          <div class="setting-line">
+            <small>密钥由 Windows 按当前用户加密保存。阈值与余额币种相同。</small>
+            <div class="actions">
+              <button type="button" class="action" id="cancel-account">取消</button>
+              <button type="submit" class="action primary" id="save-account">保存并查询</button>
+            </div>
+          </div>
+        </form>
+      </section>
+    </div>
+  </template>
+</body>
+</html>

@@ -6,6 +6,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -83,15 +84,15 @@ internal sealed class CodexAccount
         using var cleanup = token.Register(() => Stop(p));
         p.BeginErrorReadLine();
         int requestId = 0;
-        async Task Send(object message)
+        async Task Send(JsonObject message)
         {
-            await p.StandardInput.WriteLineAsync(JsonSerializer.Serialize(message).AsMemory(), token);
+            await p.StandardInput.WriteLineAsync(message.ToJsonString().AsMemory(), token);
             await p.StandardInput.FlushAsync(token);
         }
-        async Task<JsonElement> Call(string method, object args)
+        async Task<JsonElement> Call(string method, JsonObject? args = null)
         {
             int id = ++requestId;
-            await Send(new { id, method, @params = args });
+            await Send(new JsonObject { ["id"] = id, ["method"] = method, ["params"] = args ?? new JsonObject() });
             while (await p.StandardOutput.ReadLineAsync(token) is string line)
             {
                 using var doc = JsonDocument.Parse(line);
@@ -106,15 +107,18 @@ internal sealed class CodexAccount
 
         try
         {
-            await Call("initialize", new { clientInfo = new { name = "codex_usage_tray", title = "Codex Usage Tray", version = "1.0.0" }, capabilities = new { experimentalApi = true } });
-            await Send(new { method = "initialized", @params = new { } });
-            var profile = (await Call("account/read", new { })).Field("account");
+            await Call("initialize", new JsonObject {
+                ["clientInfo"] = new JsonObject { ["name"] = "codex_usage_tray", ["title"] = "Codex Usage Tray", ["version"] = "1.0.0" },
+                ["capabilities"] = new JsonObject { ["experimentalApi"] = true }
+            });
+            await Send(new JsonObject { ["method"] = "initialized", ["params"] = new JsonObject() });
+            var profile = (await Call("account/read")).Field("account");
             if (profile.Str("type") != "chatgpt") throw new InvalidOperationException("请在 Codex 桌面端登录 ChatGPT 账号，然后刷新。");
             List<string> issues = new();
             JsonElement quota = default, usage = default;
-            try { quota = await Call("account/rateLimits/read", new { }); }
+            try { quota = await Call("account/rateLimits/read"); }
             catch (RpcException ex) { issues.Add("额度读取失败 · " + ex.Message); }
-            try { usage = await Call("account/usage/read", new { }); }
+            try { usage = await Call("account/usage/read"); }
             catch (RpcException ex) { issues.Add("账号用量读取失败 · " + ex.Message); }
             var summary = usage.Field("summary");
             var days = new Dictionary<DateOnly, long>();

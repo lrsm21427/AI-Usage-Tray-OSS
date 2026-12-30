@@ -80,8 +80,8 @@ internal sealed partial class LocalUsage
         var recent = new List<RecentSource>();
         var hours = new Dictionary<DateTimeOffset, UsageHour>();
         var hourlyStart = today.AddDays(-29);
-        var firstDay = new DateTime(today.Year, 1, 1);
-        if (today.AddDays(-29) < firstDay) firstDay = today.AddDays(-29);
+        var firstDay = today.AddDays(-364);
+        if (firstDay.Year == today.Year) firstDay = new DateTime(today.Year, 1, 1);
         var paths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         using var cache = new ArchiveCache();
         int unreadable = 0;

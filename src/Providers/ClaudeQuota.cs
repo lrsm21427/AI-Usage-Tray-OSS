@@ -4,19 +4,19 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 
 namespace CodexTray;
 
 internal static class ClaudeQuota
 {
-    private static string SnapshotPath => Path.Combine(Environment.GetFolderPath(
-        Environment.SpecialFolder.LocalApplicationData), "CodexUsageTray", "claude-quota.json");
+    private static string SnapshotPath => Path.Combine(TrayStorage.DirectoryPath, "claude-quota.json");
 
     public static string Settings()
     {
         var path = Environment.ProcessPath!.Replace('\\', '/');
-        return JsonSerializer.Serialize(new { statusLine = new { type = "command",
-            command = $"\"{path}\" --claude-status" } }, new JsonSerializerOptions {
+        var status = new JsonObject { ["type"] = "command", ["command"] = $"\"{path}\" --claude-status" };
+        return new JsonObject { ["statusLine"] = status }.ToJsonString(new JsonSerializerOptions {
             WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping
         });
     }
@@ -38,7 +38,7 @@ internal static class ClaudeQuota
                 string temp = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
                 try
                 {
-                    File.WriteAllBytes(temp, JsonSerializer.SerializeToUtf8Bytes(limits));
+                    File.WriteAllBytes(temp, JsonSerializer.SerializeToUtf8Bytes(limits, TrayJson.Default.Limits));
                     File.Move(temp, path, true);
                 }
                 finally { File.Delete(temp); }
@@ -73,7 +73,7 @@ internal static class ClaudeQuota
         {
             var snapshot = new FileInfo(SnapshotPath);
             if (snapshot.Exists && snapshot.Length <= 4096 &&
-                JsonSerializer.Deserialize<List<Limit>>(File.ReadAllBytes(snapshot.FullName)) is { } data)
+                JsonSerializer.Deserialize(File.ReadAllBytes(snapshot.FullName), TrayJson.Default.Limits) is { } data)
             {
                 var active = data.Where(l => l?.Reset > DateTimeOffset.Now).ToList();
                 if (active.Count > 0)

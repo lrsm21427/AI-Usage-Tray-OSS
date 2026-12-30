@@ -12,8 +12,7 @@ namespace CodexTray;
 internal static partial class ApiPricing
 {
     private const int MaxCatalogBytes = 32 * 1024 * 1024;
-    private static string CachePath => Path.Combine(Environment.GetFolderPath(
-        Environment.SpecialFolder.LocalApplicationData), "CodexUsageTray", "models-dev.json");
+    private static string CachePath => Path.Combine(TrayStorage.DirectoryPath, "models-dev.json");
 
     private static readonly HttpClient Client = new(new HttpClientHandler
     {

@@ -1,6 +1,7 @@
 bin/
 obj/
 dist/
+/apps/web/target/
 
 # Local IDE settings and publishing credentials
 .vs/

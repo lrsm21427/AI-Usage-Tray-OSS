@@ -10,14 +10,24 @@
     <ApplicationIcon>assets\CodexTray.ico</ApplicationIcon>
     <EnableDefaultItems>false</EnableDefaultItems>
     <Product>AI Usage Tray</Product>
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
     <DebugType>embedded</DebugType>
     <PathMap Condition="'$(Configuration)' == 'Release' and '$(PathMap)' == ''">$(MSBuildProjectDirectory)=/_/src</PathMap>
   </PropertyGroup>
+  <!-- Opt in through build/package.ps1. Keep normal builds and debugging unchanged. -->
+  <PropertyGroup Condition="'$(TrayPackage)' != ''">
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <DebugSymbols>false</DebugSymbols>
+    <DebugType>none</DebugType>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <SatelliteResourceLanguages>zh-Hans;zh-Hant</SatelliteResourceLanguages>
+    <!-- Compact compresses the entire executable in one 7z stream instead. -->
+    <EnableCompressionInSingleFile Condition="'$(TrayPackage)' == 'Portable'">true</EnableCompressionInSingleFile>
+  </PropertyGroup>
+  <Import Project="build\UsageDependencies.props" />
   <ItemGroup>
-    <PackageReference Include="Microsoft.Data.Sqlite" Version="8.0.34" />
     <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="8.0.0" />
-    <PackageReference Include="ZstdSharp.Port" Version="0.9.1" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="src\**\*.cs" />

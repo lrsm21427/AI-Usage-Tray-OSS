@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Microsoft.Data.Sqlite;
 
 namespace CodexTray;
@@ -12,13 +13,15 @@ internal sealed partial class LocalUsage
     private string cacheStatus = "SQLite · 尚无压缩日志";
 
     // Compressed files are immutable snapshots. Never replay cached entries for absent files.
-    private sealed class ArchiveCache : IDisposable
+    private sealed partial class ArchiveCache : IDisposable
     {
         private sealed record Item(long? Cumulative, UsagePoint Point);
         private sealed record WindowInfo(string Turn, DateTimeOffset At, long Size);
         private sealed record Snapshot(string Id, string Project, string? Path, string? Account,
             string? Origin, string? Branch, DateTimeOffset? Created, List<Item> Samples,
             List<WindowInfo> Windows, List<TurnEvent> Turns, HashSet<string> RecordedTurns, List<QuotaSample> Quotas);
+        [JsonSerializable(typeof(Snapshot))]
+        private sealed partial class ArchiveJson : JsonSerializerContext { }
         private SqliteConnection? db;
         public bool Unavailable { get; private set; }
         public int Hits { get; private set; }
@@ -27,7 +30,7 @@ internal sealed partial class LocalUsage
         private SqliteConnection Open()
         {
             if (db != null) return db;
-            var dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "CodexUsageTray");
+            var dir = TrayStorage.DirectoryPath;
             Directory.CreateDirectory(dir);
             db = new SqliteConnection(new SqliteConnectionStringBuilder {
                 DataSource = Path.Combine(dir, "archive.sqlite"), DefaultTimeout = 1
@@ -58,7 +61,7 @@ internal sealed partial class LocalUsage
                 cmd.CommandText = "SELECT data FROM archive_v1 WHERE path=$path AND size=$size AND modified=$time";
                 Bind(cmd, file);
                 if (cmd.ExecuteScalar() is not byte[] data) return null;
-                var s = JsonSerializer.Deserialize<Snapshot>(data);
+                var s = JsonSerializer.Deserialize(data, ArchiveJson.Default.Snapshot);
                 if (s is not { Id: not null, Samples: not null, Windows: not null, Turns: not null, RecordedTurns: not null, Quotas: not null }) return null;
                 var cursor = new Cursor {
                     Id = s.Id, Project = s.Project, ProjectPath = s.Path, AccountId = s.Account, Origin = s.Origin,
@@ -90,7 +93,7 @@ internal sealed partial class LocalUsage
                 using var cmd = Open().CreateCommand();
                 cmd.CommandText = "INSERT OR REPLACE INTO archive_v1(path,size,modified,data) VALUES($path,$size,$time,$data)";
                 Bind(cmd, file);
-                cmd.Parameters.AddWithValue("$data", JsonSerializer.SerializeToUtf8Bytes(snapshot));
+                cmd.Parameters.AddWithValue("$data", JsonSerializer.SerializeToUtf8Bytes(snapshot, ArchiveJson.Default.Snapshot));
                 cmd.ExecuteNonQuery();
                 Written++;
             }
